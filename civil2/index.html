@@ -628,7 +628,7 @@
     <div class="spinner">불러오는 중…</div>
   </main>
   <footer id="foot">문의: <a id="contact" href="https://open.kakao.com/o/sGS9BEOi" target="_blank" rel="noopener">비대위
-      오픈채팅</a><br><span style="font-size:11px">화면 버전 2차-2026-12-08b</span></footer>
+      오픈채팅</a><br><span style="font-size:11px">화면 버전 2차-2026-12-08c</span></footer>
 
   <script>
     // ▼ Apps Script 웹 앱 주소(배포 후 받은 /exec 주소)로 바꾸세요.
@@ -775,7 +775,7 @@
       ${showQAItem() ? `<p style="font-size:15px;color:var(--sub);margin:14px 0 8px">② ${isCrim() ? '(권장) 형사고소 진술서에 없는 내용을 보충해 주세요' : '계약 당시 들은 설명을 적어 주세요'}</p>
       <button class="item" data-k="qa"><span class="t">진술 문항 답하기<span class="s">${isCrim() ? '소급 적용 안내·확약서, ‘조건 변경 없음’ 고지, 넘겨받기 전 설명처럼 형사 진술서에 없던 내용을 보충해 주세요. 보충한 내용은 ④ 진술서 만들기에서 함께 들어갑니다' : '저장한 뒤 ④에서 ‘진술서 만들기’를 누르면 진술서가 만들어집니다'}</span></span>${data.answers ? '<span class="badge b-ok">입력 완료</span>' : (isCrim() ? '<span class="badge">권장</span>' : '<span class="badge b-warn">입력 전</span>')}</button>` : ''}
       ${data.docs ? `<p style="font-size:15px;color:var(--sub);margin:14px 0 8px">${showQAItem() ? '③' : '②'} 서류 제출</p>
-      <button class="item" data-k="docs"><span class="t">서류 제출<span class="s">${esc((data.docs.need || '분양계약서 + 분양대금납부확인서') + ' + 신분증 사본(본인)')}</span></span>${docBadge(data.docs)}</button>` : ''}
+      <button class="item" data-k="docs"><span class="t">서류 제출<span class="s">${esc((data.docs.need || '분양계약서') + ' + 신분증 사본(본인)')}</span></span>${docBadge(data.docs)}</button>` : ''}
       <p style="font-size:15px;color:var(--sub);margin:14px 0 8px">${showQAItem() ? '④' : '③'} 본인 서류를 확인하고 서명해 주세요</p>
       ${stmtCta()}
       ${items.map((it, i) => `<button class="item" data-k="${i}"><span class="t">${esc(it.title)}<span class="s">${it.signedAt ? '서명일시 ' + esc(it.signedAt) : '서명 필요'}</span></span>${badge(it.status)}</button>`).join('')}
@@ -1132,7 +1132,7 @@
     const EVID_KIND = '개인 증빙자료(녹취·문자·사진 등)';
     const SLOT_DEFAULT = [
       { kind: '계약서 앞면', label: '분양계약서 앞면', st: '', req: true },
-      { kind: '분양대금납부확인서(분양)', label: '분양대금납부확인서(분양)', st: '', req: true }];
+      { kind: '분양대금납부확인서', label: '분양대금납부확인서(권장·여러 장 가능)', st: '', req: false }];
     const imgTag = (src, alt) => `<img src="${src}" alt="${alt}" style="width:100%;border:1px solid var(--line);border-radius:8px;margin-top:6px">`;
     function slotHelp(kind) {
       if (kind === EVID_KIND) return '<p style="font-size:15px;margin:6px 0">상담 직원과의 <b>통화 녹음</b>, <b>문자·카톡</b>, 상담 때 받은 <b>명함·홍보물</b>, 모델하우스 <b>사진</b> 등 <b>본인만 가지고 있는 자료</b>가 있으면 올려 주세요. 녹음 파일은 용량이 커서 올라가지 않을 수 있습니다. 그럴 때는 진술 문항의 \'보유 자료\'에 적어 주시면 따로 받겠습니다.</p>';
@@ -1149,9 +1149,8 @@
       if (/^분양대금납부확인서/.test(kind)) return `<details style="margin:6px 0"><summary style="color:var(--brand)"><b>발급 방법 보기</b></summary><p style="font-size:15px;margin:6px 0">
     ① 푸르지오 홈페이지(<a href="https://www.prugio.com" target="_blank" rel="noopener">prugio.com</a>)에 로그인<br>
     ② <b>마이 푸르지오</b> → <b>민원서류 신청</b> → <b>분양대금납부확인서</b><br>
-    ③ <b>[분양]</b>, <b>[발코니]</b>를 각각 선택해 PDF로 저장하거나 출력해 찍기<br>
-    ④ 종류에 맞는 칸에 하나씩 올리기</p>
-    <p style="font-size:15px;margin:6px 0">입주 때 대우건설에서 팩스 등으로 받은 납부확인서처럼 <b>분양·발코니·PLUS옵션이 한 장에 함께 나온 서류</b>는 <b>[분양] 칸에 한 번만</b> 올리면 됩니다. 발코니 칸에 다시 올리지 않아도 되고, PLUS옵션 부분을 가릴 필요도 없습니다.</p></details>`;
+    ③ PDF로 저장해 올리거나, 출력한 종이를 <b>카메라로 찍어</b> 올리기</p>
+    <p style="font-size:15px;margin:6px 0"><b>분양·발코니가 한 장에 함께 나온 서류</b>든 <b>따로따로 나온 서류</b>든 <b>모두 이 칸에</b> 올리면 됩니다. 여러 장이면 파일을 여러 개 고르거나, 한 장씩 찍어 차례로 올려 주세요. PLUS옵션 부분을 가릴 필요는 없습니다. 이 서류는 <b>권장</b>이라 없으면 건너뛰어도 됩니다.</p></details>`;
       return '';
     }
     function slotBadge(s, list) {
@@ -1184,7 +1183,7 @@
         const redo = list.some(u => u.state === '보완 필요');
         const done = !redo && ((s.st === '제출완료' && !list.length) || (list.length > 0 && list.every(u => /확인/.test(u.state) && !/미확인/.test(u.state))));
         const upBox = `${slotHelp(s.kind)}
-      ${!/^분양대금납부확인서/.test(s.kind) && camOK() ? '<p style="margin:8px 0 4px"><button class="btn" id="cb' + i + '" style="background:transparent;color:var(--brand);border:2px solid var(--brand)">' + (s.kind === ID_KIND ? '신분증 촬영하기' : '카메라로 찍어 올리기') + '</button></p><p style="font-size:15px;color:var(--sub);margin:8px 0 2px">또는 휴대폰에 있는 사진·PDF 고르기(여러 개 가능)</p>' : '<p style="font-size:15px;color:var(--sub);margin:8px 0 2px">' + (/^분양대금납부확인서/.test(s.kind) ? '발급받은 PDF(또는 사진)를 고르세요.' : '사진·PDF 파일을 고르세요(여러 개 가능).') + '</p>'}
+      ${camOK() ? '<p style="margin:8px 0 4px"><button class="btn" id="cb' + i + '" style="background:transparent;color:var(--brand);border:2px solid var(--brand)">' + (s.kind === ID_KIND ? '신분증 촬영하기' : '카메라로 찍어 올리기') + '</button></p><p style="font-size:15px;color:var(--sub);margin:8px 0 2px">또는 휴대폰에 있는 사진·PDF 고르기(여러 개 가능)</p>' : '<p style="font-size:15px;color:var(--sub);margin:8px 0 2px">' + (/^분양대금납부확인서/.test(s.kind) ? '발급받은 PDF(또는 사진)를 고르세요.' : '사진·PDF 파일을 고르세요(여러 개 가능).') + '</p>'}
       <input id="f${i}" type="file" accept="image/*,application/pdf" multiple style="width:100%;font-size:16px">
       <p style="margin:8px 0 0"><button class="btn" id="u${i}" disabled>올리기</button></p>`;
         html += `<div style="border:2px solid ${s.st === '미제출' && !list.length ? 'var(--bad)' : 'var(--line)'};border-radius:12px;padding:12px 14px;margin:10px 0;background:${done ? 'var(--ok-bg)' : 'var(--card)'}">
@@ -1418,7 +1417,7 @@
       let stream;
       try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 3840 }, height: { ideal: 2160 } }, audio: false }); }
       catch (e) { camFail = true; if (again) ovDone(); onFail(); return; }
-      const isId = kind === ID_KIND, ratio = isId ? 85.6 / 54 : 210 / 297;   // 가로/세로: 신분증 카드, 서류 A4
+      const isId = kind === ID_KIND, ratio = isId ? 85.6 / 54 : 210 / 297;   // 가로/세로: 신분증(명함 크기 카드), 서류 A4
       const ov = document.createElement('div'); ov.className = 'camov';
       ov.innerHTML = `<video playsinline muted autoplay></video><div class="camframe"><i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i></div>
     <p class="camtip">${isId ? '신분증 <b>앞면</b>을' : '서류 <b>한 장</b>을'} 흰 테두리에 맞춰 주세요${isId ? '<br><small>주민등록번호 뒷자리는 가리고 찍어 주세요</small>' : '<br><small>밝은 곳에서, 네 모서리가 테두리 안에 들어오게</small>'}</p>
@@ -1427,7 +1426,8 @@
       const video = ov.querySelector('video'), frame = ov.querySelector('.camframe'); video.srcObject = stream;
       try { await video.play(); } catch (e) { }
       const place = () => {   // 화면 안에서 가이드 테두리 크기·위치 계산
-        const W = innerWidth, H = innerHeight, top = 90, bottom = 120, aw = W * 0.9, ah = (H - top - bottom) * 0.96;
+        // 신분증은 명함 크기 카드라 화면 가득 맞추면 너무 가까워 초점이 안 맞음 → 가로 70%(최대 420px) 테두리로 조금 떨어져 찍게 함
+        const W = innerWidth, H = innerHeight, top = 90, bottom = 120, aw = isId ? Math.min(W * 0.7, 420) : W * 0.9, ah = (H - top - bottom) * (isId ? 0.6 : 0.96);
         let w = aw, h = w / ratio; if (h > ah) { h = ah; w = h * ratio; }
         Object.assign(frame.style, { left: (W - w) / 2 + 'px', top: top + (H - top - bottom - h) / 2 + 'px', width: w + 'px', height: h + 'px' });
       };
