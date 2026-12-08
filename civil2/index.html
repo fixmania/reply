@@ -886,7 +886,7 @@
 
 
     // ── 지위 확인 ──
-    const POS = ['최초 분양계약자(처음부터 내 이름으로 계약)', '최초 계약 후 공동명의자로 추가됨', '분양권을 사서 넘겨받음(전매·중개업소)', '가족에게서 증여·명의이전 받음', '기타'];
+    const POS = ['최초 분양계약자(처음부터 내 이름으로 계약)', '최초 계약 후 공동명의자로 추가됨', '분양권을 사서 넘겨받음(전매·중개업소)', '분양권을 직거래로 사서 넘겨받음(중개업소 없이)', '가족에게서 증여·명의이전 받음', '기타'];
     const fld = (id, v, ph) => '<input id="' + id + '" type="text" value="' + esc(v || '') + '" placeholder="' + esc(ph || '') + '" style="width:100%;font-size:17px;padding:10px;border:2px solid var(--line);border-radius:10px">';
     const area = (id, v, ph) => '<textarea id="' + id + '" maxlength="1500" placeholder="' + esc(ph || '') + '">' + esc(v || '') + '</textarea>';
     const pick = (id, opts, v) => '<select id="' + id + '" style="width:100%;font-size:17px;padding:10px;border:2px solid var(--line);border-radius:10px"><option value="">선택</option>' + opts.map(o => '<option' + (o === v ? ' selected' : '') + '>' + esc(o) + '</option>').join('') + '</select>';
@@ -964,8 +964,9 @@
       { k: 'q1', t: 'text', req: 1, label: '처음 상담하고 계약한(넘겨받은) 시기와 장소', ph: '예: 2024년 3월경, 동대구역 부근 모델하우스' },
       { k: 'q2', t: 'text', label: '상담한 직원(이름·직책·소속을 아는 대로)', ph: '예: ○○○ 팀장(분양대행사), 명함 있음' },
       {
-        k: 'q2b', t: 'area', show: c => c.bought, req: 1, label: '분양권을 넘겨받은(증여받은) 경위와 가격',
-        ex: '2025년 11월경 ○○공인중개사를 통하여 전 계약자 ○○○으로부터 분양권을 넘겨받았고, 프리미엄 없이 분양가 그대로(또는 프리미엄 ○○○만 원 / 마이너스피 ○○○만 원) 취득하였습니다.'
+        k: 'q2b', t: 'area', show: c => c.bought, req: 1, label: '분양권을 넘겨받은(증여받은) 경위 – 언제, 누구에게서, 어떤 방법으로(중개업소를 통한 매매, 직거래, 가족 증여 등)',
+        help: '가격(분양가·프리미엄·매매대금)은 적지 않으셔도 됩니다. 계약서로 확인합니다.',
+        ex: '2025년 11월경 ○○공인중개사를 통하여 전 계약자로부터 분양권을 매수하여 넘겨받았습니다.'
       },
       { sec: '나. 분양 측이 알린(광고한) 내용', note: '이 소송의 핵심입니다. 계약 전후로 분양 측(모델하우스 직원, 분양 문자, 홈페이지·유튜브·현수막 광고 등)이 분양률, 남은 세대, 마감 임박, 할인·조건 변경 여부에 관해 무엇이라고 알렸는지 적어 주세요.' },
       { k: 'q3m', t: 'multi', opts: Q_ROUTE, label: '분양 측의 안내·광고를 어디서 보고 들으셨나요? (모두 고르기)' },
