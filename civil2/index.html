@@ -678,7 +678,7 @@
       app.innerHTML = `
     <div class="card">
       <h2>본인 확인</h2>
-      <p>2차 민사소송 원고(소송비용 입금 세대) 본인 확인 후 <b>본인의 자료만</b> 볼 수 있습니다. 공동명의자는 <b>각자의 이름</b>으로 한 번씩 접속해 주세요.</p>
+      <p>2차 민사소송 원고 본인 확인 후 <b>본인의 자료만</b> 볼 수 있습니다. 공동명의자는 <b>각자의 이름</b>으로 한 번씩 접속해 주세요.</p>
       <div class="row">
         <div><label for="dg">동 (숫자만)</label><input id="dg" class="num" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" placeholder="101" value="${esc(k.dong || '')}"></div>
         <div><label for="ho">호수 (숫자만)</label><input id="ho" class="num" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="1501" value="${esc(k.ho || '')}"></div>
@@ -687,7 +687,7 @@
       <input id="nm" type="text" autocomplete="name" placeholder="홍길동" value="${esc(k.name || '')}" style="width:100%;font-size:22px;padding:12px;border:2px solid var(--line);border-radius:10px">
       <label for="l4">휴대폰 번호 뒷 4자리 (숫자만)</label>
       <input id="l4" class="num" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="0000" value="${esc(k.last4 || '')}" style="letter-spacing:.4em;text-align:center">
-      <p style="font-size:15px;color:var(--sub);margin:4px 0 0">소송비용 입금 명단에 적은 휴대폰 번호의 끝 4자리입니다.</p>
+      <p style="font-size:15px;color:var(--sub);margin:4px 0 0">명단 제출 때 적은 연락처(휴대폰 번호)의 끝 4자리입니다.</p>
       ${msg ? '<div class="msg ' + (kind || 'bad') + '">' + esc(msg) + '</div>' : ''}
       <p style="margin-top:16px"><button class="btn" id="go">확인</button></p>
     </div>`;
