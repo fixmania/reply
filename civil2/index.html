@@ -628,7 +628,7 @@
     <div class="spinner">불러오는 중…</div>
   </main>
   <footer id="foot">문의: <a id="contact" href="https://open.kakao.com/o/sGS9BEOi" target="_blank" rel="noopener">비대위
-      오픈채팅</a><br><span style="font-size:11px">화면 버전 2차-2026-12-08e</span></footer>
+      오픈채팅</a><br><span style="font-size:11px">화면 버전 2차-2026-12-11d</span></footer>
 
   <script>
     // ▼ Apps Script 웹 앱 주소(배포 후 받은 /exec 주소)로 바꾸세요.
@@ -754,46 +754,55 @@
       if (data.contact) $('#contact').href = data.contact;
       $('#hdrSub').textContent = data.name + '님 · ' + data.unit + (data.role === '참고인' ? ' · 참고인' : '');
       $('#logoutBtn').classList.remove('hide');
-      const items = data.items, done = items.filter(i => i.status === '완료').length;
+      const items = data.items, cnt = items.filter(i => !(skipped() && i.type === '진술서')), done = cnt.filter(i => i.status === '완료').length;   // 진술 생략한 공동명의자는 진술서를 셈에서 뺌
+      const noStmt = needStmt() && stmtItem() < 0, total = cnt.length + (noStmt ? 1 : 0);   // 진술서를 아직 안 만들었어도 서명할 항목으로 셈
       const ackOn = data.complaintAck === true;   // 고소장 '읽고 확인'은 확정본에서 따로 진행([설정] 고소장확인=진행일 때만)
-      const changed = items.filter(i => i.status === '재서명 필요').length + (ackOn && data.complaint && data.complaint.status === '재서명 필요' ? 1 : 0);
+      const changed = cnt.filter(i => i.status === '재서명 필요').length + (ackOn && data.complaint && data.complaint.status === '재서명 필요' ? 1 : 0);
       const cst = data.complaint ? (data.complaint.status === '완료' ? '확인' : data.complaint.status === '재서명 필요' ? '재서명 필요' : '열람') : '';
       const cBadge = ackOn ? badge(cst) : '<span class="badge" style="background:var(--chip);color:var(--chip-ink)">읽어 보기</span>';
       app.innerHTML = `
     ${flash ? '<div class="msg ok">' + esc(flash) + '</div>' : ''}
     <div class="card">
       <h2>${esc(data.name)}님의 2차 소송 자료</h2>
-      <p style="margin:0">서명 ${done} / ${items.length}건 완료</p>
-      <div class="progress"><i style="width:${items.length ? Math.round(done * 100 / items.length) : 0}%"></i></div>
+      <p style="margin:0">서명 ${done} / ${total}건 완료</p>
+      <div class="progress"><i style="width:${total ? Math.round(done * 100 / total) : 0}%"></i></div>
+      ${coOwner() ? '<div class="msg ok">' + esc(data.pre.coOf) + '님과 <b>공동명의</b>로 함께 원고가 되십니다. 진술서는 ' + esc(data.pre.coOf) + '님 진술서로 갈음하므로 따로 쓰지 않으셔도 됩니다. ① 지위 확인과 <b>개인정보 동의서 서명</b>만 해 주세요.</div>' : ''}
       ${changed ? '<div class="msg bad">내용이 수정된 서류가 ' + changed + '건 있습니다. 다시 읽고 서명(확인)해 주세요.</div>' : ''}
-      ${items.length && done === items.length && !changed ? '<div class="msg ok">모든 서류에 서명하셨습니다. 감사합니다.</div>' : ''}
+      ${noStmt ? '<div class="msg warn"><b>진술서 서명이 남아 있습니다.</b> 아래 ④에서 ‘진술서 만들기’를 누르고, 만들어진 진술서를 읽은 뒤 서명해 주세요.' + (coPick() ? ' (공동명의자는 다른 명의자가 진술했다면 생략할 수 있습니다. ‘진술서 만들기’나 ②를 누르면 물어봅니다.)' : '') + '</div>' : ''}
+      ${skipChosen() && !skipped() ? '<div class="msg bad">진술 생략을 고르셨지만 같은 세대 다른 명의자의 진술서 서명이 지금 확인되지 않습니다(다시 서명이 필요해졌을 수 있습니다). 세대당 한 분의 진술서가 필요하니 다른 명의자가 다시 서명하시거나 직접 진술해 주세요.</div>' : ''}
+      ${skipped() ? '<div class="msg ok">공동명의자로서 <b>진술을 생략</b>하셨습니다. 진술서 없이 <b>개인정보 동의서 서명</b>만 해 주세요.</div>' : ''}
+      ${total && done === total && !changed ? '<div class="msg ok">모든 서류에 서명하셨습니다. 감사합니다.</div>' : ''}
       ${(() => { const left = docsLeft(data.docs); return left.length ? '<div class="msg warn"><b>필수 서류 제출이 남아 있습니다:</b> ' + esc(left.join(', ')) + '<br>서명과 별도로 아래 <b>필수 서류 제출</b>에서 꼭 올려 주세요.</div>' : ''; })()}
     </div>
     <div class="list">
       <p style="font-size:15px;color:var(--sub);margin:0 0 8px">① 소송에서의 지위(계약 관계)를 확인해 주세요</p>
       <button class="item" data-k="status"><span class="t">지위 확인<span class="s">계약 형태·명의·보유 여부</span></span>${data.status ? '<span class="badge b-ok">입력 완료</span>' : '<span class="badge b-warn">입력 전</span>'}</button>
       ${showQAItem() ? `<p style="font-size:15px;color:var(--sub);margin:14px 0 8px">② ${isCrim() ? '(권장) 형사고소 진술서에 없는 내용을 보충해 주세요' : '계약 당시 들은 설명을 적어 주세요'}</p>
-      <button class="item" data-k="qa"><span class="t">진술 문항 답하기<span class="s">${isCrim() ? '소급 적용 안내·확약서, ‘조건 변경 없음’ 고지, 넘겨받기 전 설명처럼 형사 진술서에 없던 내용을 보충해 주세요. 보충한 내용은 ④ 진술서 만들기에서 함께 들어갑니다' : '저장한 뒤 ④에서 ‘진술서 만들기’를 누르면 진술서가 만들어집니다'}</span></span>${data.answers ? '<span class="badge b-ok">입력 완료</span>' : (isCrim() ? '<span class="badge">권장</span>' : '<span class="badge b-warn">입력 전</span>')}</button>` : ''}
+      <button class="item" data-k="qa"><span class="t">진술 문항 답하기<span class="s">${isCrim() ? '소급 적용 안내·확약서, ‘조건 변경 없음’ 고지, 넘겨받기 전 설명처럼 형사 진술서에 없던 내용을 보충해 주세요. 보충한 내용은 ④ 진술서 만들기에서 함께 들어갑니다' : '저장한 뒤 ④에서 ‘진술서 만들기’를 누르면 진술서가 만들어집니다'}</span></span>${skipped() ? '<span class="badge b-ok">생략(공동명의)</span>' : data.answers ? '<span class="badge b-ok">입력 완료</span>' : (isCrim() ? '<span class="badge">권장</span>' : '<span class="badge b-warn">입력 전</span>')}</button>` : ''}
       ${data.docs ? `<p style="font-size:15px;color:var(--sub);margin:14px 0 8px">${showQAItem() ? '③' : '②'} 서류 제출</p>
       <button class="item" data-k="docs"><span class="t">서류 제출<span class="s">${esc((data.docs.need || '분양계약서') + ' + 신분증 사본(본인)')}</span></span>${docBadge(data.docs)}</button>` : ''}
       <p style="font-size:15px;color:var(--sub);margin:14px 0 8px">${showQAItem() ? '④' : '③'} 본인 서류를 확인하고 서명해 주세요</p>
       ${stmtCta()}
+      ${noStmt ? '<button class="item" data-k="mk"><span class="t">진술서<span class="s">위 ‘진술서 만들기’를 누르면 만들어지고, 읽어 본 뒤 서명합니다</span></span><span class="badge b-warn">서명 전(필수)</span></button>' : ''}
       ${items.map((it, i) => `<button class="item" data-k="${i}"><span class="t">${esc(it.title)}<span class="s">${it.signedAt ? '서명일시 ' + esc(it.signedAt) : '서명 필요'}</span></span>${badge(it.status)}</button>`).join('')}
     </div>
     <div class="finish">
-      <b style="font-size:19px">제출 마치기</b>
-      <p style="margin:6px 0 10px;font-size:16px">입력하신 내용은 저장할 때마다 바로 비대위에 전달되었습니다. 다 하셨으면 아래 버튼을 눌러 남은 항목을 확인하고 나가세요. 나중에 같은 방법으로 다시 접속하면 이어서 할 수 있습니다.</p>
-      <button class="btn" id="finishBtn">제출 완료하고 나가기</button>
+      <b style="font-size:19px">제출하기</b>
+      <p style="margin:6px 0 10px;font-size:16px">입력하신 내용은 저장할 때마다 임시저장됩니다. <b>필수 서류 제출</b>과 <b>${coOwner() ? '동의서 서명' : '진술서·동의서 서명'}</b>을 모두 마친 뒤 아래 버튼을 눌러 제출해 주세요. 남은 항목이 있으면 제출되지 않고 무엇이 남았는지 알려 드립니다.</p>
+      <button class="btn" id="finishBtn">제출하기</button>
     </div>
     <p style="font-size:13px;color:var(--sub)">문서 버전: ${esc(data.version)}</p>`;
-      app.querySelectorAll('.item').forEach(b => b.onclick = () => { const k = b.dataset.k; history.pushState({ sub: 1 }, ''); k === 'status' ? showStatus() : k === 'qa' ? showQA() : k === 'docs' ? showUpload() : showDoc(Number(k)); });
-      const mk = $('#mkStmt'); if (mk) mk.onclick = () => makeStmt();
+      app.querySelectorAll('.item').forEach(b => b.onclick = () => { const k = b.dataset.k;
+        if (k === 'mk') { const c = app.querySelector('.stmt-cta'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+        history.pushState({ sub: 1 }, ''); k === 'status' ? showStatus() : k === 'qa' ? stmtGate(() => showQA()) : k === 'docs' ? showUpload() : showDoc(Number(k)); });
+      const mk = $('#mkStmt'); if (mk) mk.onclick = () => stmtGate(() => makeStmt());
       $('#finishBtn').onclick = () => { history.pushState({ sub: 1 }, ''); showFinish(); };
-      const goQA = $('#ctaQA'); if (goQA) goQA.onclick = () => { history.pushState({ sub: 1 }, ''); showQA(); };
+      const goQA = $('#ctaQA'); if (goQA) goQA.onclick = () => { history.pushState({ sub: 1 }, ''); stmtGate(() => showQA()); };
     }
 
     // ── 진술서 만들기: 누르면 답변으로 진술서를 만들고 문구를 자동으로 다듬은 뒤, 바로 읽고 서명하는 화면으로 ──
     const stmtItem = () => data.items.findIndex(d => d.type === '진술서');
+    const needStmt = () => data.role !== '참고인' && !coOwner() && !skipped();   // 원고는 진술서 서명이 필수(공동명의 추가 참여자는 제외)
     function stmtReady() {   // 만들 수 있는지: 형사 참여자는 바로, 그 밖에는 지위 확인 + 진술 문항(필수) 저장 후
       if (isCrim()) return data.hasBase ? '' : '형사고소 진술서 자료가 아직 준비되지 않았습니다.';
       if (!data.status) return '먼저 ① 지위 확인을 저장해 주세요.';
@@ -806,6 +815,7 @@
       return t > (it.made || '');
     }
     function stmtCta() {
+      if (!needStmt()) return '';
       const i = stmtItem(), it = i >= 0 ? data.items[i] : null, why = stmtReady();
       if (it && !it.auto) return '';   // 비대위가 정리한 진술서: 서명 목록에서 바로
       if (it && !stmtStale(it)) return '';
@@ -921,6 +931,7 @@
       $('#hold').onchange = () => $('#soldBox').classList.toggle('hide', !/^아니오/.test($('#hold').value));
       $('#save').onclick = async () => {
         const v = { pos: val('pos'), date: val('date'), era: val('era'), own: val('own'), co: val('co'), hold: val('hold'), sold: val('sold'), live: val('live'), addr: val('addr'), note: val('note') };
+        if (v.own === '공동명의' && data.status && typeof data.status.skipStmt === 'boolean') v.skipStmt = data.status.skipStmt;   // 다시 저장해도 진술 생략 선택은 유지
         const say = m => $('#msg').innerHTML = '<div class="msg bad">' + esc(m) + '</div>';
         if (!v.pos || !v.era || !v.own || !v.hold) return say('1번, 2-1번, 3번, 4번은 꼭 골라 주세요.');
         if (v.own === '공동명의' && !v.co) return say('공동명의자 성명을 적어 주세요.');
@@ -934,7 +945,44 @@
     // 1차 민사 자료수집 구분(최초 상담·계약 설명 / 할인·페이백·조건변경 / 등기·대출·입주 / 기타)에 맞춤.
     // 다. 항목 안에서 계약 시기로 갈림: 2023. 1. 5. 이전 최초 계약 → 소급 안내·확약서(약정금) / 그 뒤·전매 → '조건 변경 없음' 고지(손해배상)
     // 2026. 9. 할인분양은 '받지 못한 차액'이 아니라 '알게 된 경위'로만 묻는다(1차 변경신청서: 차액 반환 청구가 아님).
-    function showQAItem() { return true; }
+    function showQAItem() { return !coOwner(); }
+    // 공동명의: 지위 확인에서 '공동명의'를 고른 분은 진술에 들어갈 때 생략 여부를 묻고, 생략하면 진술서 없이 동의서 서명만 – 2026-12-11 사용자 지시
+    const coPick = () => !!(data.status && data.status.own === '공동명의');
+    const coSigned = () => data.coStmt || [];   // 같은 세대에서 진술서 서명을 마친 다른 명의자
+    const skipChosen = () => coPick() && data.status.skipStmt === true;
+    const skipped = () => skipChosen() && coSigned().length > 0;   // 다른 명의자 서명이 있어야 생략이 유효(세대당 1명 진술 필수)
+    function stmtGate(next) {   // 진술 문항·진술서 만들기에 들어가기 전 확인
+      const card = (h, body, btns) => { window.scrollTo(0, 0); app.innerHTML = `<button class="back" id="back">← 목록</button><div class="card"><h2>${h}</h2>${body}${btns}<div id="msg"></div></div>`; $('#back').onclick = () => toHome(); };
+      if (!data.status) {
+        card('먼저 지위 확인을 해 주세요', '<p>진술 문항은 <b>① 지위 확인</b>에서 고르신 계약 형태·명의·시기에 따라 달라집니다. ① 지위 확인을 먼저 저장한 뒤 진술을 진행해 주세요.</p>',
+          '<p><button class="btn" id="goSt">① 지위 확인 하러 가기</button></p><p><button class="btn btn-sub" id="cancel" style="width:100%">목록 보기</button></p>');
+        $('#goSt').onclick = () => showStatus(); $('#cancel').onclick = () => toHome(); return;
+      }
+      const setSkip = async (yes, el) => {
+        const v = Object.assign({}, data.status, { skipStmt: yes }); delete v.at;
+        el.disabled = true; const r = await call({ action: 'status', sid, status: v }, $('#msg'));
+        if (!r) { el.disabled = false; return false; } data = r.data; return true;
+      };
+      if (coPick() && !skipped() && data.status.skipStmt !== false && !coSigned().length) {   // 다른 명의자 진술서 서명이 아직 없음 → 생략 불가
+        card('진술 생략 여부', '<p>공동명의 세대는 <b>세대당 한 분의 진술서가 꼭 필요</b>합니다. 같은 세대 다른 명의자' + (data.status.co ? '(' + esc(data.status.co) + '님)' : '') + '의 <b>진술서 서명이 아직 확인되지 않아</b> 지금은 진술을 생략할 수 없습니다.</p><p style="font-size:15px;color:var(--sub)">다른 명의자가 먼저 진술서에 서명하시면, 그 뒤에 이 화면에서 생략을 고를 수 있습니다. 지금 직접 진술하셔도 됩니다.</p>',
+          '<p><button class="btn" id="go">직접 진술하기</button></p><p><button class="btn btn-sub" id="cancel" style="width:100%">목록 보기</button></p>');
+        $('#go').onclick = () => next(); $('#cancel').onclick = () => toHome(); return;
+      }
+      if (coPick() && !skipped() && data.status.skipStmt !== false) {
+        card('진술 생략 여부', '<p>같은 세대 <b>' + esc(coSigned().join(', ')) + '님이 진술서에 서명하셨습니다.</b></p><p>공동명의자로서 <b>다른 명의자가 진술을 하였다면, 추가 진술은 생략해도 됩니다.</b></p><p style="font-size:18px"><b>진술을 생략하시겠습니까?</b></p><p style="font-size:15px;color:var(--sub)">생략하시면 진술 문항과 진술서 서명은 넘어가고, <b>개인정보 동의서 서명</b>과 <b>본인 신분증 사본</b>만 내시면 됩니다. 나중에 직접 진술하기로 바꿀 수도 있습니다.</p>',
+          '<p><button class="btn" id="yes">예, 진술을 생략합니다</button></p><p><button class="btn btn-sub" id="no" style="width:100%">아니오, 직접 진술하겠습니다</button></p>');
+        $('#yes').onclick = async e => { if (await setSkip(true, e.target)) toHome('진술을 생략했습니다. 개인정보 동의서 서명만 해 주세요.'); };
+        $('#no').onclick = async e => { if (await setSkip(false, e.target)) next(); };
+        return;
+      }
+      if (skipped()) {
+        card('진술을 생략하셨습니다', '<p>공동명의자로서 진술을 생략하셨습니다. 직접 진술하시려면 아래 버튼을 눌러 주세요.</p>',
+          '<p><button class="btn" id="no">직접 진술하기로 바꾸기</button></p><p><button class="btn btn-sub" id="cancel" style="width:100%">목록 보기</button></p>');
+        $('#no').onclick = async e => { if (await setSkip(false, e.target)) next(); }; $('#cancel').onclick = () => toHome(); return;
+      }
+      next();
+    }
+    const coOwner = () => !!(data.pre && data.pre.noStmt);   // 공동명의자 추가 참여: 동의서만 서명(진술서는 대표 명의자 것으로 갈음) – 2026-12-11
     const isCrim = () => !!(data.pre && data.pre.crim);
     const ERA = ['2023년 1월 5일 이전', '2023년 1월 6일 ~ 2025년 9월', '2025년 10월 이후', '잘 모르겠음'];
     const Q_ROUTE = ['모델하우스 상담', '전화 상담', '분양사무소 문자·카카오톡', '홍보물·전단·현수막', '분양 홈페이지·블로그', '유튜브·방송·신문 광고', '모델하우스 단지 모형·배치도', '중개업소'];
@@ -1334,7 +1382,7 @@
       <p style="margin-top:10px"><button class="btn btn-sub" id="back2" style="width:100%">서류 목록 보기</button></p>
     </div>`;
       $('#back').onclick = $('#back2').onclick = () => toHome();
-      if (remake) $('#toQA').onclick = () => showQA();
+      if (remake) $('#toQA').onclick = () => stmtGate(() => showQA());
       if (canReq) {
         $('#reqBtn').onclick = () => $('#reqBox').classList.toggle('hide');
         $('#reqSend').onclick = async () => {
@@ -1488,33 +1536,41 @@
     function leftItems() {   // 아직 끝나지 않은 항목
       const L = [];
       if (!data.status) L.push('① 지위 확인');
-      if (!isCrim() && !(data.answers && data.answers.q4)) L.push('② 진술 문항 답하기');
+      if (!isCrim() && !skipped() && !(data.answers && data.answers.q4)) L.push('② 진술 문항 답하기');
       docsLeft(data.docs).forEach(k => L.push('③ 서류 제출: ' + k));
-      if (!data.items.some(d => d.type === '진술서')) L.push('④ 진술서 만들기와 서명');
-      data.items.filter(d => d.status !== '완료').forEach(d => L.push('④ ' + d.title + (d.status === '재서명 필요' ? ' 다시 서명' : ' 서명')));
+      const si = stmtItem(), sIt = si >= 0 ? data.items[si] : null;
+      if (needStmt() && !sIt) L.push('④ 진술서 만들기와 서명');
+      else if (sIt && stmtStale(sIt)) L.push('④ 진술서 다시 만들기와 서명(답변을 고치셨습니다)');
+      data.items.filter(d => d.status !== '완료' && !(d === sIt && stmtStale(sIt)) && !(skipped() && d.type === '진술서')).forEach(d => L.push('④ ' + d.title + (d.status === '재서명 필요' ? ' 다시 서명' : ' 서명')));
       return L;
     }
+    // 제출하기: 필수 서류·서명(진술서·동의서)이 남아 있으면 제출하지 않고 남은 항목을 안내(입력 내용은 임시저장 상태로 남음) – 2026-12-11
     async function showFinish() {
       window.scrollTo(0, 0);
-      const L = leftItems();
-      api({ action: 'finish', sid, left: L }).catch(() => { });   // 비대위 기록용(실패해도 진행)
+      app.innerHTML = '<div class="card"><p>제출할 수 있는지 확인하는 중입니다…</p></div>';
+      let L = leftItems();
+      try {   // 서버에서도 서명 상태를 다시 확인해 남은 항목을 합침(기록: [제출완료] 시트)
+        const r = await api({ action: 'finish', sid, left: L });
+        if (r && r.ok && Array.isArray(r.left)) r.left.forEach(x => { if (L.indexOf(x) < 0) L.push(x); });
+      } catch (e) { }
       if (!L.length) {
         app.innerHTML = `<div class="card" style="text-align:center">
-          <h2>제출이 모두 끝났습니다</h2>
-          <p>지위 확인, 진술, 서류 제출, 서명을 모두 마치셨습니다. 수고하셨습니다.</p>
+          <h2>제출이 완료되었습니다</h2>
+          <p>지위 확인, 진술, 필수 서류 제출, 진술서·동의서 서명을 모두 마치셨습니다. 수고하셨습니다.</p>
           <p style="color:var(--sub);font-size:16px">비대위가 서류를 확인한 뒤 보완할 것이 있으면 따로 연락드립니다. 문구가 정리되어 진술서를 다시 확인·서명해야 할 때도 안내드립니다.</p>
           <p style="margin-top:16px"><button class="btn" id="outBtn">로그아웃하고 나가기</button></p>
           <p><button class="btn btn-sub" id="backBtn">목록으로 돌아가기</button></p></div>`;
       } else {
         app.innerHTML = `<div class="card">
-          <h2>아직 끝나지 않은 항목이 있습니다</h2>
+          <h2>아직 제출되지 않았습니다</h2>
+          <div class="msg warn">아래 항목을 마쳐야 제출할 수 있습니다. 지금까지 입력하신 내용은 <b>임시저장</b>되어 있습니다.</div>
           <ul class="left-list">${L.map(x => '<li>' + esc(x) + '</li>').join('')}</ul>
-          <p style="font-size:16px">지금까지 입력하신 내용은 저장되어 있습니다. 나중에 같은 방법(동·호수·이름·휴대폰 뒷 4자리)으로 다시 접속하면 이어서 하실 수 있습니다.</p>
+          <p style="font-size:16px">남은 항목을 마친 뒤 목록 아래의 <b>‘제출하기’</b>를 다시 눌러 주세요. 지금 나가셔도 나중에 같은 방법(동·호수·이름·휴대폰 뒷 4자리)으로 다시 접속하면 이어서 하실 수 있습니다.</p>
           <p style="margin-top:16px"><button class="btn" id="backBtn">이어서 하기</button></p>
-          <p><button class="btn btn-sub" id="outBtn">지금은 나가기(로그아웃)</button></p></div>`;
+          <p><button class="btn btn-sub" id="outBtn">임시저장하고 나가기</button></p></div>`;
       }
       $('#backBtn').onclick = () => toHome();
-      $('#outBtn').onclick = () => logout(L.length ? '로그아웃되었습니다. 남은 항목은 나중에 다시 접속해서 이어서 해 주세요.' : '로그아웃되었습니다. 참여해 주셔서 감사합니다.');
+      $('#outBtn').onclick = () => logout(L.length ? '임시저장하고 로그아웃했습니다. 남은 항목은 다시 접속해서 마친 뒤 ‘제출하기’를 눌러 주세요.' : '로그아웃되었습니다. 참여해 주셔서 감사합니다.');
     }
     function logout(msg) {
       if (sid) api({ action: 'logout', sid }).catch(() => { });
